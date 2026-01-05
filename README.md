@@ -11,7 +11,7 @@
 
 ### Web Interface
 ![Project Simulation](visual/Demo.gif)
-*Caption: The dashboard showing real-time updates and the temperature chart.*
+*Caption: The dashboard showing real-time updates and the temperature chart. (IT MAY TAKE 2 MINUTES TO LOAD)*
 
 ### Hardware Setup
 ![Hardware Configuration](visual/image.jpeg)
