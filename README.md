@@ -68,6 +68,7 @@ Follow these steps to deploy the project to your ESP32:
 
 2.  **Upload the Code:**
     - Connect the ESP32 to your PC via USB.
+    - Fill in the code with the wifi network name and password.
     - Click the **Upload** button in the Arduino IDE to flash the firmware.
 
 3.  **Initialize the Board:**

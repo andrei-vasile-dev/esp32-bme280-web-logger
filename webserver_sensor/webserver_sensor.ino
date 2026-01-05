@@ -9,8 +9,8 @@
 Adafruit_BME280 bme;
 unsigned long lastLog = 0;
 
-const char* const SSID = "ONEPLUS_co_apcroq";
-const char* const PASSWORD = "aaaaaaaa";
+const char* const SSID = "YOUR_WIFI_NETWORK";
+const char* const PASSWORD = "YOUR_WIFI_PASSWORD";
 
 ESP32Time rtc(3600);
 
