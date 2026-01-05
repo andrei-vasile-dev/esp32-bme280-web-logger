@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+
+    <!-- DATATABLES -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>
+
+    <!-- CHART JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 50px;
+        }
+
+        #chart-container {
+            width: 100%;
+            max-width: 800px;
+            margin: 30px auto;
+        }
+
+        table {
+            width: 100%;
+        }
+
+        .table-container {
+            width: 90%;
+            margin: 0 auto;
+            /*centrat orizontal*/
+        }
+
+        #currentTemp {
+            font-weight: bold;
+            color: #e74c3c;
+            font-size: 30px;
+            text-align: center;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Temperature Monitor</h1>
+
+    <h2>🌡️ Current Temperature</h2>
+    <div id="currentTemp" style="font-size: 30px; text-align: center; margin-bottom: 20px;">
+        -- °C <!--Valoare placeholder pana se va primi prima temperatura-->
+    </div>
+
+    <h2>📋 Temperature Table</h2>
+    <div class="table-container">
+        <table id="tempTable" class="display">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Temperature (°C)</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+
+    <h2>📈 Temperature Chart</h2>
+    <div id="chart-container">
+        <canvas id="tempChart"></canvas>
+    </div>
+
+    <script>
+        let table;
+        let chart;
+
+        async function loadData() {
+            const response = await fetch("/data");
+            const json = await response.json();
+
+            //Actualizare temperatura curenta
+            if (json.length > 0) {
+                const lastTemp = json[json.length - 1].temp; //ultima intrare din json
+                const lastTime = json[json.length - 1].time;
+                document.getElementById('currentTemp').innerText = `${lastTemp} °C (as of ${lastTime})`;
+            }
+
+            updateTable(json);
+            updateChart(json);
+        }
+
+        function updateTable(data) {
+            if (!table) {
+                // initialize DataTable
+                table = $('#tempTable').DataTable({
+                    data: data,
+                    order: [[0, 'desc']],   // sortare după timestamp, descrescător
+                    pageLength: 10,         // câte rânduri vezi
+                    columns: [
+                        { data: "time" },
+                        { data: "temp" }
+                    ]
+                });
+            } else {
+                // update table data
+                table.clear();
+                table.rows.add(data);
+                table.draw();
+            }
+        }
+
+        function updateChart(data) {
+            const labels = data.map(x => x.time);
+            const temps = data.map(x => x.temp);
+
+            if (!chart) {
+                const ctx = document.getElementById('tempChart');
+
+                chart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: "Temperature",
+                            data: temps,
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: { beginAtZero: false }
+                        }
+                    }
+                });
+            } else {
+                chart.data.labels = labels;
+                chart.data.datasets[0].data = temps;
+                chart.update();
+            }
+        }
+
+        // Load immediately
+        loadData();
+
+        // Refresh every 10 seconds
+        setInterval(loadData, 10000);
+    </script>
+
+    <br><br><br>
+</body>
+
+</html>
